@@ -66,6 +66,18 @@ enum QuestionRepository {
             if question.trivia.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 throw QuestionRepositoryError.invalidQuestion(index: index, reason: "trivia is empty")
             }
+
+            let sourceTitle = question.sourceTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if sourceTitle.isEmpty {
+                throw QuestionRepositoryError.invalidQuestion(index: index, reason: "sourceTitle is empty")
+            }
+
+            guard let sourceURL = question.sourceURL,
+                  let url = URL(string: sourceURL),
+                  url.scheme == "https",
+                  url.host != nil else {
+                throw QuestionRepositoryError.invalidQuestion(index: index, reason: "sourceURL must be a valid HTTPS URL")
+            }
         }
     }
 }

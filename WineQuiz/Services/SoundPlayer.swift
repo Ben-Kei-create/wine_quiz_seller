@@ -13,6 +13,10 @@ enum SoundPlayer {
         UserDefaults.standard.object(forKey: hapticsEnabledKey) as? Bool ?? true
     }
 
+    static func playSelect() {
+        impact(.light)
+    }
+
     static func playCorrect() {
         play(1057)
         notify(.success)
@@ -25,6 +29,7 @@ enum SoundPlayer {
 
     static func playFinish() {
         play(1025)
+        notify(.success)
     }
 
     private static func play(_ soundID: SystemSoundID) {
@@ -41,5 +46,13 @@ enum SoundPlayer {
         }
 
         UINotificationFeedbackGenerator().notificationOccurred(type)
+    }
+
+    private static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        guard isHapticsEnabled else {
+            return
+        }
+
+        UIImpactFeedbackGenerator(style: style).impactOccurred()
     }
 }

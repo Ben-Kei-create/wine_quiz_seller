@@ -28,7 +28,10 @@ struct AdBannerBar: View {
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity)
-            .background(Color.black.opacity(0.08))
+            .background(WineTheme.card)
+            .overlay(alignment: .top) {
+                Rectangle().fill(WineTheme.hairline).frame(height: 1)
+            }
         }
     }
 }

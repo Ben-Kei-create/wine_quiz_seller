@@ -29,11 +29,10 @@
 		B2804ADDDA08DE439A5B22EA /* wine_quiz.json in Resources */ = {isa = PBXBuildFile; fileRef = B2AFFCBC5E044DFD3F10BF33 /* wine_quiz.json */; };
 		B7C684D176A5162134D0602E /* WineQuizUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9EF1A7C0FFFE8A058A24A3A /* WineQuizUITests.swift */; };
 		E00FD43C481EF8DAD4442BDD /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = 82141E71216DFC1E62AE32F4 /* GoogleUserMessagingPlatform */; };
-		E3C36C2D791BFE7C9252907A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3E0F20814046582E42217178 /* Foundation.framework */; };
 		E7F4CD52CF115A459487A38E /* WineTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2F89C396CB442A1095F64D /* WineTheme.swift */; };
 		EDC7C948ECBBE66DB4486873 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36FF5FBABBEEEC7E87339D24 /* HomeView.swift */; };
 		F2A834373BAC646BD4348AB7 /* QuestionRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79D7BB98479904CC942AFDB7 /* QuestionRepositoryTests.swift */; };
-		FA0000000000000000000001 /* WineQuiz/Resources/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000002 /* WineQuiz/Resources/PrivacyInfo.xcprivacy */; };
+		FA0000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000002 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,10 +56,8 @@
 		083C594EEF0DE6AD63591D0F /* WineQuiz.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WineQuiz.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		146AEC841583F3B3897206F9 /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizView.swift; sourceTree = "<group>"; };
 		292BB6A61D810B0AFD7CC746 /* WineQuizApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WineQuizApp.swift; sourceTree = "<group>"; };
-		2B5A0D03309751D100463A5C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		36FF5FBABBEEEC7E87339D24 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		3B0C83C20EF599C2002B6BA0 /* AdBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdBannerView.swift; sourceTree = "<group>"; };
-		3E0F20814046582E42217178 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		478152F0EE7F55DED9EC3EF5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		50E4F700FE328FC97A70F3CD /* QuizSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizSession.swift; sourceTree = "<group>"; };
 		5566AAB6194949B3D7726151 /* WineQuizUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WineQuizUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -82,7 +79,7 @@
 		C47DB9D71C3F6983CA1E6385 /* QuestionRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionRepository.swift; sourceTree = "<group>"; };
 		C6725E1069148873B9B65266 /* Difficulty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Difficulty.swift; sourceTree = "<group>"; };
 		CD4B217B6023F483F1D1742A /* UnavailableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnavailableView.swift; sourceTree = "<group>"; };
-		FA0000000000000000000002 /* WineQuiz/Resources/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = WineQuiz/Resources/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
+		FA0000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,7 +87,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E3C36C2D791BFE7C9252907A /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -109,6 +105,7 @@
 		0609DEE3780C52C4FE24D56B /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				FA0000000000000000000002 /* PrivacyInfo.xcprivacy */,
 				B2AFFCBC5E044DFD3F10BF33 /* wine_quiz.json */,
 			);
 			name = Resources;
@@ -144,14 +141,6 @@
 			path = WineQuizUITests;
 			sourceTree = "<group>";
 		};
-		2BCFFFD930999B8C004FEC3C /* Recovered References */ = {
-			isa = PBXGroup;
-			children = (
-				FA0000000000000000000002 /* WineQuiz/Resources/PrivacyInfo.xcprivacy */,
-			);
-			name = "Recovered References";
-			sourceTree = "<group>";
-		};
 		6BF2718CD632A39AB9A268B0 /* WineQuiz */ = {
 			isa = PBXGroup;
 			children = (
@@ -169,25 +158,10 @@
 			path = WineQuiz/App;
 			sourceTree = "<group>";
 		};
-		81AD0311472750E7622745A8 /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				3E0F20814046582E42217178 /* Foundation.framework */,
-			);
-			name = iOS;
-			sourceTree = "<group>";
-		};
-		9F5501C17B2EFA92F4417014 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				81AD0311472750E7622745A8 /* iOS */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		A61A23C7934322CE88246B8A /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				8B3CDDF9AAF6159C859E3E5D /* AdsPrivacyController.swift */,
 				C47DB9D71C3F6983CA1E6385 /* QuestionRepository.swift */,
 				A1B2C3D4E5F60718293A4B61 /* GameStore.swift */,
 				A1B2C3D4E5F60718293A4B5D /* SoundPlayer.swift */,
@@ -199,7 +173,6 @@
 		A8361B398237118138740F59 = {
 			isa = PBXGroup;
 			children = (
-				2B5A0D03309751D100463A5C /* PrivacyInfo.xcprivacy */,
 				720227153BE455C6F1AC99C2 /* App */,
 				6BF2718CD632A39AB9A268B0 /* WineQuiz */,
 				1D25D646DEAB8D9097A03D43 /* WineQuizTests */,
@@ -208,20 +181,8 @@
 				A61A23C7934322CE88246B8A /* Services */,
 				EE888A3358C908D7C76F9F6B /* Views */,
 				DA7A1C0704277956292083D7 /* Products */,
-				9F5501C17B2EFA92F4417014 /* Frameworks */,
 				23F0B1801AB786431E56C613 /* WineQuizUITests */,
-				AB492C996345D80E297AA998 /* Services */,
-				2BCFFFD930999B8C004FEC3C /* Recovered References */,
 			);
-			sourceTree = "<group>";
-		};
-		AB492C996345D80E297AA998 /* Services */ = {
-			isa = PBXGroup;
-			children = (
-				8B3CDDF9AAF6159C859E3E5D /* AdsPrivacyController.swift */,
-			);
-			name = Services;
-			path = WineQuiz/Services;
 			sourceTree = "<group>";
 		};
 		DA7A1C0704277956292083D7 /* Products */ = {
@@ -365,7 +326,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				53168F15B1855F7896C18164 /* Assets.xcassets in Resources */,
-				FA0000000000000000000001 /* WineQuiz/Resources/PrivacyInfo.xcprivacy in Resources */,
+				FA0000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 				B2804ADDDA08DE439A5B22EA /* wine_quiz.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

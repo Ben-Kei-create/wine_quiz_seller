@@ -1,6 +1,6 @@
 # 検証記録
 
-検証日：2026年11月2日。
+検証日：2026年11月2日（初回実装）。2026年12月28日に App Store 提出向け品質向上ブランチで静的再検証。
 
 ## 環境と構成
 
@@ -46,3 +46,17 @@ Releaseビルドでは、GoogleMobileAds 13.3.0のumbrella headerに一部Beta�
 ## 証跡
 
 シミュレーター画面は`Documentation/Screenshots/`、xcresultとビルドログはGit対象外の`.build/Validation/`に保存します。検証用の初期成績は専用UserDefaultsスイートに隔離し、通常起動時の成績とは分離しています。
+
+## 2026年12月28日の静的再検証
+
+Linux環境のため Xcode ビルドは未実施。次を確認した。
+
+- 本番アイコン `winequiz_1024.png`：1024×1024、8-bit RGB、アルファなし。`Contents.json` は universal 1024×1024
+- `wine_quiz.json` 125問、初級45・中級45・上級35、4択・正解インデックス・解説・HTTPS出典が揃っている
+- `Info.plist` / `PrivacyInfo.xcprivacy` / `project.yml` / JSON の構文
+- Swift ソースの括弧対応、必須 accessibility identifier、サポート／プライバシーURL
+- 公開URL `https://www.givetex.org/apps/winequiz/` と `/privacy/` `/support/` が HTTP 200
+- デプロイメントターゲット iOS 17.0。`PrivacyInfo` に UserDefaults `CA92.1`。`ITSAppUsesNonExemptEncryption` = NO
+- Debug テストバナーと Release 本番バナーの切り分けは維持
+
+Mac では Xcode でビルド・テスト・Archive を再実行すること。

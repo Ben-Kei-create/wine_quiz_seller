@@ -45,31 +45,14 @@ struct QuizView: View {
                 AdBannerBar()
             }
         }
-    .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(modeTitle)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                if !session.isComplete, session.currentQuestion != nil {
-                    Text(session.progressText)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(WineTheme.plum)
-                }
-            }
-            ToolbarItem(placement: .principal) {
-                if !session.isComplete, session.currentQuestion != nil {
-                    HStack(spacing: 8) {
-                        ProgressView(value: Double(session.currentIndex + 1), total: Double(session.questions.count))
-                            .tint(WineTheme.red)
-                            .frame(width: 80)
-                        Text("あと\(timeRemaining)秒").fixedSize()
-                            .font(.caption.monospacedDigit().weight(.bold))
-                            .foregroundStyle(timeRemaining <= 5 ? WineTheme.red : WineTheme.success)
-                    }
-                }
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 Text("正解 \(session.score)")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(WineTheme.plum)
+                    .monospacedDigit()
             }
         }
         .onReceive(timer) { _ in
@@ -82,67 +65,111 @@ struct QuizView: View {
         }
     }
 
-    private func questionBody(_ question: QuizQuestion) -> some View {
-        ScrollViewReader { proxy in
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Color.clear.frame(height: 0).id("questionTop")
-                WinePanel {
-                    VStack(alignment: .leading, spacing: 14) {
-                        WineChip(title: question.difficulty.localizedName, color: difficultyColor(question.difficulty))
-
-                        Text(question.question)
-                            .font(.title2.weight(.black))
-                            .foregroundStyle(WineTheme.plum)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                VStack(spacing: 12) {
-                    ForEach(question.choices.indices, id: \.self) { index in
-                        ChoiceButton(
-                            text: question.choices[index],
-                            state: choiceState(for: index, question: question),
-                            action: { submitAnswer(index) }
-                        )
-                        .disabled(lastAnswer != nil)
-                        .accessibilityIdentifier("choice_\(index)")
-                    }
-                }
-
-                if let lastAnswer {
-                    AnswerExplanationView(answer: lastAnswer, action: continueQuiz)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 18)
-        }
-        .scrollIndicators(.hidden)
-        .onChange(of: session.currentIndex) { _, _ in
-            proxy.scrollTo("questionTop", anchor: .top)
-        }
+    private var modeTitle: String {
+        switch mode {
+        case .normal: "通常クイズ"
+        case .review: "復習"
+        case .daily: "今日の1問"
         }
     }
 
-    private var statusBar: some View {
-        WinePanel(cornerRadius: 22) {
-            VStack(spacing: 12) {
+    private func questionBody(_ question: QuizQuestion) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Color.clear.frame(height: 0).id("questionTop")
+                    sessionProgress
+
+                    WinePanel {
+                        VStack(alignment: .leading, spacing: 14) {
+                            HStack {
+                                WineChip(title: question.difficulty.localizedName, color: difficultyColor(question.difficulty))
+                                Spacer()
+                                Text("制限 \(question.difficulty.timeLimit)秒")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(WineTheme.muted)
+                            }
+
+                            Text(question.question)
+                                .font(.title2.weight(.bold))
+                                .foregroundStyle(WineTheme.plum)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+
+                    VStack(spacing: 12) {
+                        ForEach(question.choices.indices, id: \.self) { index in
+                            ChoiceButton(
+                                letter: choiceLetter(index),
+                                text: question.choices[index],
+                                state: choiceState(for: index, question: question),
+                                action: { submitAnswer(index) }
+                            )
+                            .disabled(lastAnswer != nil)
+                            .accessibilityIdentifier("choice_\(index)")
+                        }
+                    }
+
+                    if let lastAnswer {
+                        AnswerExplanationView(answer: lastAnswer, action: continueQuiz)
+                            .id("explanation")
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 18)
+                .animation(.spring(response: 0.38, dampingFraction: 0.86), value: lastAnswer?.id)
+            }
+            .scrollIndicators(.hidden)
+            .onChange(of: session.currentIndex) { _, _ in
+                proxy.scrollTo("questionTop", anchor: .top)
+            }
+            .onChange(of: lastAnswer?.id) { _, newValue in
+                guard newValue != nil else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                    withAnimation(.easeInOut(duration: 0.28)) {
+                        proxy.scrollTo("explanation", anchor: .bottom)
+                    }
+                }
+            }
+        }
+    }
+
+    private var sessionProgress: some View {
+        WinePanel(cornerRadius: 18) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text(session.progressText)
                         .font(.headline.weight(.bold))
                         .foregroundStyle(WineTheme.plum)
-
+                        .monospacedDigit()
+                        .accessibilityIdentifier("session_progress")
                     Spacer()
-
-                    Text("あと\(timeRemaining)秒").fixedSize()
-                        .font(.headline.monospacedDigit().weight(.bold))
-                        .foregroundStyle(timeRemaining <= 5 ? WineTheme.red : WineTheme.success)
+                    Text(lastAnswer == nil ? "あと\(timeRemaining)秒" : "解説を確認")
+                        .font(.subheadline.monospacedDigit().weight(.bold))
+                        .foregroundStyle(timerColor)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(timerColor.opacity(0.12), in: Capsule())
                 }
 
-                ProgressView(value: Double(session.currentIndex + 1), total: Double(session.questions.count))
-                    .tint(WineTheme.red)
+                ProgressView(
+                    value: Double(session.currentIndex + (lastAnswer == nil ? 0 : 1)),
+                    total: Double(max(session.questions.count, 1))
+                )
+                .tint(WineTheme.red)
+                .accessibilityLabel("セッションの進行")
             }
         }
+    }
+
+    private var timerColor: Color {
+        if lastAnswer != nil { return WineTheme.gold }
+        return timeRemaining <= 5 ? WineTheme.red : WineTheme.success
+    }
+
+    private func choiceLetter(_ index: Int) -> String {
+        ["A", "B", "C", "D"][index]
     }
 
     private func choiceState(for index: Int, question: QuizQuestion) -> ChoiceButton.State {
@@ -185,6 +212,8 @@ struct QuizView: View {
     }
 
     private func continueQuiz() {
+        SoundPlayer.playSelect()
+
         if session.isLastQuestion {
             session.moveToNextQuestion()
 
@@ -231,6 +260,7 @@ private struct ChoiceButton: View {
         case incorrect
     }
 
+    let letter: String
     let text: String
     let state: State
     let action: () -> Void
@@ -238,23 +268,33 @@ private struct ChoiceButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: iconName)
-                    .frame(width: 24)
+                Text(letter)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(letterForeground)
+                    .frame(width: 32, height: 32)
+                    .background(letterBackground, in: Circle())
 
                 Text(text)
+                    .font(.body.weight(.medium))
                     .multilineTextAlignment(.leading)
+                    .foregroundStyle(WineTheme.plum)
                     .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: iconName)
+                    .foregroundStyle(iconColor)
+                    .frame(width: 22)
             }
-            .padding()
+            .padding(.horizontal, 14)
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity)
-            .background(backgroundColor, in: RoundedRectangle(cornerRadius: 12))
+            .background(backgroundColor, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(borderColor, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(borderColor, lineWidth: state == .idle ? 1 : 1.6)
             }
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.primary)
+        .animation(.easeInOut(duration: 0.22), value: state)
     }
 
     private var iconName: String {
@@ -270,25 +310,60 @@ private struct ChoiceButton: View {
         }
     }
 
+    private var iconColor: Color {
+        switch state {
+        case .idle:
+            WineTheme.muted
+        case .selected:
+            WineTheme.red
+        case .correct:
+            WineTheme.success
+        case .incorrect:
+            WineTheme.red
+        }
+    }
+
+    private var letterForeground: Color {
+        switch state {
+        case .correct, .incorrect, .selected:
+            .white
+        case .idle:
+            WineTheme.plum
+        }
+    }
+
+    private var letterBackground: Color {
+        switch state {
+        case .idle:
+            WineTheme.rose
+        case .selected:
+            WineTheme.red
+        case .correct:
+            WineTheme.success
+        case .incorrect:
+            WineTheme.red
+        }
+    }
+
     private var backgroundColor: Color {
         switch state {
         case .idle:
-            Color.white.opacity(0.62)
+            WineTheme.card
         case .selected:
-            WineTheme.gold.opacity(0.26)
+            WineTheme.gold.opacity(0.18)
         case .correct:
-            WineTheme.success.opacity(0.22)
+            WineTheme.success.opacity(0.16)
         case .incorrect:
-            WineTheme.red.opacity(0.18)
+            WineTheme.red.opacity(0.14)
         }
     }
 
     private var borderColor: Color {
         switch state {
         case .idle:
-            Color.white.opacity(0.58)
+            WineTheme.hairline
         case .selected:
-            WineTheme.red
+            WineTheme.gold
         case .correct:
             WineTheme.success
         case .incorrect:
@@ -303,24 +378,37 @@ private struct AnswerExplanationView: View {
 
     var body: some View {
         WinePanel {
-            VStack(alignment: .leading, spacing: 12) {
-                Label(answer.isCorrect ? "正解です" : "答えを確認", systemImage: answer.isCorrect ? "checkmark.seal.fill" : "lightbulb.fill")
+            VStack(alignment: .leading, spacing: 14) {
+                Label(resultTitle, systemImage: answer.isCorrect ? "checkmark.seal.fill" : "lightbulb.fill")
                     .font(.headline)
                     .foregroundStyle(answer.isCorrect ? WineTheme.success : WineTheme.red)
+
+                Rectangle()
+                    .fill(WineTheme.gold.opacity(0.7))
+                    .frame(height: 1)
 
                 Text("正解: \(answer.question.correctChoice)")
                     .font(.subheadline.bold())
                     .foregroundStyle(WineTheme.plum)
 
+                if !answer.isCorrect {
+                    Text("あなたの答え: \(answer.selectedText)")
+                        .font(.subheadline)
+                        .foregroundStyle(WineTheme.muted)
+                }
+
                 Text(answer.question.trivia)
                     .font(.body)
-                    .foregroundStyle(WineTheme.plum.opacity(0.82))
+                    .foregroundStyle(WineTheme.plum.opacity(0.9))
+                    .lineSpacing(4)
 
                 if let title = answer.question.sourceTitle,
                    let address = answer.question.sourceURL, let url = URL(string: address) {
                     Link(destination: url) {
-                        Label(title, systemImage: "book.closed").font(.caption)
+                        Label(title, systemImage: "book.closed")
+                            .font(.caption.weight(.semibold))
                     }
+                    .tint(WineTheme.red)
                 }
 
                 Button(action: action) {
@@ -331,5 +419,11 @@ private struct AnswerExplanationView: View {
                 .accessibilityIdentifier("next_question_button")
             }
         }
+    }
+
+    private var resultTitle: String {
+        if answer.isCorrect { return "正解です" }
+        if answer.selectedIndex == nil { return "時間切れです" }
+        return "答えを確認"
     }
 }
