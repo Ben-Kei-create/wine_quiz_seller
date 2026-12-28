@@ -79,6 +79,22 @@ final class QuestionRepositoryTests: XCTestCase {
         XCTAssertEqual(Difficulty.hard.timeLimit, 18)
     }
 
+    func testMissingSourceReferenceIsRejected() throws {
+        let invalidJSON = """
+        [
+          {
+            "question": "出典なし？",
+            "choices": ["A", "B", "C", "D"],
+            "correctAnswerIndex": 0,
+            "trivia": "出典がありません。",
+            "difficulty": "Easy"
+          }
+        ]
+        """.data(using: .utf8)!
+
+        XCTAssertThrowsError(try QuestionRepository.decodeQuestions(from: invalidJSON))
+    }
+
     func testEmptyBankDuplicateQuestionsAndDuplicateChoicesAreRejected() throws {
         let question = try QuestionRepository.decodeQuestions(from: bundledQuestionData())[0]
         XCTAssertThrowsError(try QuestionRepository.validate([]))

@@ -22,6 +22,10 @@ struct SettingsView: View {
                 }
 
                 Section("成績") {
+                    LabeledContent("ハイスコア", value: "\(store.highScore)/10")
+                    LabeledContent("累計正答率", value: store.accuracyPercent.map { "\($0)%" } ?? "—")
+                    LabeledContent("挑戦回数", value: "\(store.gamesPlayed)")
+                    LabeledContent("復習待ち", value: "\(store.wrongQuestionIDs.count)問")
                     Button("成績をリセット", role: .destructive) {
                         showResetConfirmation = true
                     }
@@ -34,18 +38,27 @@ struct SettingsView: View {
                         }
                     }
                 }
+
+                Section("サポート") {
+                    Link("サポートページ", destination: AppLinks.support)
+                    Link("アプリ紹介ページ", destination: AppLinks.marketing)
+                    NavigationLink("プライバシーポリシー") { PrivacyView() }
+                    Link("公開プライバシーポリシー", destination: AppLinks.privacy)
+                }
+
                 Section("アプリについて") {
                     LabeledContent("バージョン", value: versionText)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("バージョン")
                         .accessibilityValue(versionText)
                         .accessibilityIdentifier("app_version")
-                    NavigationLink("プライバシーポリシー") { PrivacyView() }
-                    Text("お酒は20歳になってから。")
+                    Text("ワインの品種・産地・醸造を学ぶ教育クイズです。お酒は20歳になってから。")
                         .font(.caption)
-
+                        .foregroundStyle(.secondary)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(WineTheme.ivory)
             .navigationTitle("設定")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -67,6 +80,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .tint(WineTheme.red)
     }
 }
 
@@ -84,11 +98,17 @@ struct PrivacyView: View {
                 Text("成績・復習対象・今日の挑戦状況・効果音と触覚の設定は端末内に保存します。アプリ独自のサーバーへの送信やアカウント登録はありません。成績は設定からリセットできます。")
                 Text("広告にはGoogle Mobile Ads SDKを利用しています。広告のパーソナライズを無効にし、非パーソナライズ広告を要求します。広告用の追跡許可（ATT）は要求しません。SDKは広告の取得や不正防止のため、IPアドレス、端末情報、診断情報などをGoogleへ送信することがあります。")
                 Text("広告の取得前にGoogle User Messaging Platformで同意状況を確認し、必要な選択画面を表示します。選択の変更が必要な場合は、設定の「広告のプライバシー設定」から行えます。")
-                Link("公開プライバシーポリシー", destination: URL(string: "https://www.givetex.org/apps/winequiz/privacy/")!)
-                Link("Googleのプライバシーポリシー", destination: URL(string: "https://policies.google.com/privacy")!)
+                Link("公開プライバシーポリシー", destination: AppLinks.privacy)
+                Link("サポートページ", destination: AppLinks.support)
+                Link("Googleのプライバシーポリシー", destination: AppLinks.googlePrivacy)
                 Text("結果のシェアは操作したときだけ共有画面を開きます。送信先と送信内容は共有画面で選択できます。出典リンクは外部サイトを開きます。")
-                Text("最終更新：2026年11月2日").font(.caption)
-            }.padding(24)
-        }.navigationTitle("プライバシー").navigationBarTitleDisplayMode(.inline)
+                Text("最終更新：2026年12月28日").font(.caption)
+            }
+            .foregroundStyle(WineTheme.plum)
+            .padding(24)
+        }
+        .background(WineTheme.ivory)
+        .navigationTitle("プライバシー")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

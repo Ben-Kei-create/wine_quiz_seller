@@ -27,33 +27,38 @@ struct ContentView: View {
                 withAnimation(.easeOut(duration: 0.5)) { showSplash = false }
             })
         } else {
-        NavigationStack(path: $path) {
-            Group {
-                if let loadError {
-                    UnavailableView(message: loadError)
-                } else if questions.isEmpty {
-                    ProgressView("読み込み中")
-                } else {
-                    HomeView(
-                        questionCount: questions.count,
-                        reviewCount: store.reviewQuestions(from: questions).count,
-                        startQuiz: { path.append(.quiz(.normal)) },
-                        startReview: { path.append(.quiz(.review)) },
-                        startDaily: { path.append(.quiz(.daily)) }
-                    )
+            NavigationStack(path: $path) {
+                Group {
+                    if let loadError {
+                        UnavailableView(message: loadError)
+                    } else if questions.isEmpty {
+                        ZStack {
+                            WineBackdrop()
+                            ProgressView("読み込み中")
+                                .tint(WineTheme.red)
+                                .foregroundStyle(WineTheme.plum)
+                        }
+                    } else {
+                        HomeView(
+                            questionCount: questions.count,
+                            reviewCount: store.reviewQuestions(from: questions).count,
+                            startQuiz: { path.append(.quiz(.normal)) },
+                            startReview: { path.append(.quiz(.review)) },
+                            startDaily: { path.append(.quiz(.daily)) }
+                        )
+                    }
+                }
+                .navigationDestination(for: AppRoute.self) { route in
+                    switch route {
+                    case let .quiz(mode):
+                        QuizView(session: makeSession(for: mode), mode: mode)
+                    }
+                }
+                .task {
+                    loadQuestionsIfNeeded()
                 }
             }
-            .navigationDestination(for: AppRoute.self) { route in
-                switch route {
-                case let .quiz(mode):
-                    QuizView(session: makeSession(for: mode), mode: mode)
-                }
-            }
-            .task {
-                loadQuestionsIfNeeded()
-            }
-        }
-        .environment(store)
+            .environment(store)
         }
     }
 

@@ -26,10 +26,15 @@ struct ResultView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     WinePanel(cornerRadius: 28) {
-                        VStack(spacing: 10) {
+                        VStack(spacing: 12) {
+                            Text("今回の成績")
+                                .font(.caption.weight(.semibold))
+                                .tracking(1.6)
+                                .foregroundStyle(WineTheme.gold)
                             Text("\(session.score) / \(session.questions.count)")
-                                .font(.system(size: 56, weight: .black, design: .rounded))
+                                .font(.system(size: 56, weight: .bold, design: .rounded))
                                 .foregroundStyle(WineTheme.plum)
+                                .monospacedDigit()
 
                             Text("正答率 \(percentage)%")
                                 .font(.title3.weight(.bold))
@@ -42,7 +47,7 @@ struct ResultView: View {
                             }
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .padding(.vertical, 10)
                     }
 
                     VStack(spacing: 12) {
@@ -78,27 +83,35 @@ struct ResultView: View {
                                     .foregroundStyle(answer.isCorrect ? WineTheme.success : WineTheme.red)
                                     .padding(.top, 2)
 
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 6) {
                                     Text(answer.question.question)
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(WineTheme.plum)
                                     Text("あなたの答え: \(answer.selectedText)")
                                         .font(.caption)
-                                        .foregroundStyle(WineTheme.plum.opacity(0.75))
-                                    Text("正解: \(answer.question.correctChoice)").font(.caption.bold())
-                                    Text(answer.question.trivia).font(.caption)
+                                        .foregroundStyle(WineTheme.muted)
+                                    Text("正解: \(answer.question.correctChoice)")
+                                        .font(.caption.bold())
+                                        .foregroundStyle(WineTheme.plum)
+                                    Text(answer.question.trivia)
+                                        .font(.caption)
+                                        .foregroundStyle(WineTheme.plum.opacity(0.88))
                                     if let title = answer.question.sourceTitle, let address = answer.question.sourceURL,
                                        let url = URL(string: address) {
-                                        Link(title, destination: url).font(.caption)
+                                        Link(title, destination: url)
+                                            .font(.caption.weight(.semibold))
+                                            .tint(WineTheme.red)
                                     }
                                 }
                             }
                             .padding()
-                            .background(Color.white.opacity(0.58), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .background(WineTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .stroke(WineTheme.hairline, lineWidth: 1)
+                            }
                         }
                     }
-                    .padding(18)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 18)

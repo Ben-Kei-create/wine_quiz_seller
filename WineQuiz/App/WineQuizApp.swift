@@ -9,7 +9,6 @@ struct WineQuizApp: App {
         WindowGroup {
             ContentView()
                 .tint(WineTheme.red)
-                .preferredColorScheme(.light)
                 .environment(adsPrivacy)
                 .task { await adsPrivacy.prepare() }
         }
